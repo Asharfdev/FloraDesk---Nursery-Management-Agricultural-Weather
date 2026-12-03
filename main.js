@@ -1,16 +1,35 @@
+
+
+const addplantModal = document.querySelector("#addplantModal")
+const modal = new bootstrap.Modal(addplantModal)
 let plants = []
-fetch("./data/plants.json")
-.then(res => res.json())
-.then(data => 
-    {plants = data.plants
-    //  console.log(plants);
+const fetchplanatsdata  = async () => {
+   try{
+    const response = await fetch('./data/plants.json')
+    const data = await response.json();
+    plants = data.plants
+    // console.log(plants);
+    //  =======calling my fuctions here=====
       displayPlants(plants) 
       statistics(plants)
       triPants(plants)
-      
-    })
-.catch(err => console.log(err))
 
+    } catch (error) {console.error(error);}
+}
+
+fetchplanatsdata()
+
+// fetch("./data/plants.json")
+// .then(res => res.json())
+// .then(data => 
+//     {plants = data.plants
+//     //  console.log(plants);
+//       displayPlants(plants) 
+//       statistics(plants)
+//       triPants(plants)
+      
+//     })
+// .catch(err => console.log(err))
 
 // plants========== DiplayPlanstsFunction ======
 function displayPlants(plants) {
@@ -38,10 +57,10 @@ function renderPlantCard(plant) {
     }
     let img = document.createElement("img")
     img.src = `${plant.image}`
-    img.classList.add("card-img-top")
+    img.classList.add("imgstyle")
     carddiv.appendChild(img)
     renderCardplantBody(carddiv , plant)
-    console.log(carddiv);
+    
    
 }
 
@@ -99,7 +118,7 @@ function statistics(plants) {
     let totalprice = plants.reduce((acc, current)=>{
         return acc + current.price * current.quantity
     }, 0)
-   document.querySelector("#totalprice").textContent = totalprice  
+   document.querySelector("#totalprice").textContent =  "MAD " + totalprice  
 
 
    let ref = plants.filter((plant) => plant.quantity > 0 ).length
@@ -109,17 +128,35 @@ function statistics(plants) {
 // ============Seasrh function==========
 function searshallplants() {
     document.querySelector("#searchinput").addEventListener("input", function(){
-    
-    let userseasrh = searchinput.value.toLowerCase().trim();
-    let searshresult = plants.filter(plant =>  plant.name.toLowerCase().includes(userseasrh) || plant.scientificName.toLowerCase().includes(userseasrh))
-    console.log(searshresult);
 
-     displayPlants(searshresult)
+    let userSeasrh = document.getElementById("searchinput").value.toLowerCase().trim();
+
+       if (userSeasrh !== "") {
+
+        let searshresult = plants.filter(plant =>
+            plant.name.toLowerCase().includes(userSeasrh) ||
+            plant.scientificName.toLowerCase().includes(userSeasrh)
+        );
+        if (searshresult.length > 0) {
+            document.getElementById("error-plantsearsh").textContent = "";
+            displayPlants(searshresult);
+        } else {
+            document.getElementById("error-plantsearsh").textContent = "Oops, try another search";
+            displayPlants([]);
+        }
+
+    } else {
+        document.getElementById("error-plantsearsh").textContent = "";
+        displayPlants(plants);
+    }
+    
+
+     
 })}
 searshallplants()
 
 
-// ==========filter functions=============
+// ========== partie de fildter=============
 function filterPlants() {
     document.querySelector("#Aromatique").addEventListener("click", function(){
      let Aromatiquetype = plants.filter(plant =>{
@@ -158,7 +195,7 @@ function filterPlants() {
      displayPlants(sortAtoz)
 })}
 filterPlants()
-// ===========tri functions=========
+// ===========paartie de tri ==========
 function triPants(plants) {
     document.querySelector("#NameAZ").addEventListener("click", function(){
     // console.log(1);
@@ -192,7 +229,7 @@ function Validation() {
         // console.log(2)
         return  false
     }
-    if (!document.querySelector("#quantity").value.trim() > 1 && document.querySelector("#quantity").value.trim() < 100) {
+    if (!document.querySelector("#quantity").value > 10 && document.querySelector("#quantity").value < 100) {
         document.querySelector("#error-quantity").textContent = "Quntity must between 1 and 100"
         // console.log(3)
         return  false
@@ -218,11 +255,10 @@ function Validation() {
 // =3=========== Ajouter ================
 function ajouterPlant() {
 
- const addplantModal = document.querySelector("#addplantModal")
- const addnewplant = new bootstrap.Modal(addplantModal)
 document.querySelector("#modalSaveBtn").addEventListener("click" , (event) => {
-       event.preventDefault()
-    if (Validation() === false) {
+     
+    event.preventDefault()
+    if (Validation() == false ) {
      return 
     }
     const newPlant = {
@@ -234,33 +270,78 @@ document.querySelector("#modalSaveBtn").addEventListener("click" , (event) => {
       watering: document.querySelector("#plantType").value.trim(),
       category: document.querySelector("#plantCategory").value.trim(),
     }
-    // console.log(newPlant)
+   
     plants.push(newPlant)
+    modal.hide();
     displayPlants(plants)
-
-    addnewplant.hide()
+    
+   
+   
 })   
 }
 ajouterPlant() 
-
 // =================Suppression==========
 
-document.querySelector("#cardcontainer").addEventListener("click", (e) => {
-
+function suprimerPlant() {
+    document.querySelector("#cardcontainer").addEventListener("click", (e) => {
     if (e.target.classList.contains("btn-danger")) {
-
         let card = e.target.closest(".card");
-
         let cardId = card.dataset.id;
 
-        console.log("Activity ID:", cardId);  
-         
-            card.remove();
+        let index = plants.findIndex(plant => {
+            return plant.id == cardId
+        });
+
+        if (index !== -1) {
+            plants.splice(index, 1);
+            displayPlants(plants);
+            statistics(plants);
+        }
+    }  
+})   
+}
+suprimerPlant()
+// ===============la partie de modification=============
+let selectedPlant;
+function modification() {
+document.querySelector("#cardcontainer").addEventListener("click", (e) => {
+    if (e.target.classList.contains("btn-primary")) {
+        let card = e.target.closest(".card");
+        let cardId = card.dataset.id;
+
+        selectedPlant = plants.find(plant => plant.id == cardId);
+
+        // console.log(plant);
+        modal.show();
         
-          
+        if (selectedPlant) {
+            document.querySelector("#plantname").value = selectedPlant.name 
+            document.querySelector("#plantScientname").value = selectedPlant.scientificName
+            document.querySelector("#quantity").value = selectedPlant.quantity
+            document.querySelector("#plantPrice").value = selectedPlant.price
+            document.querySelector("#plantType").value = selectedPlant.watering
+            document.querySelector("#plantCategory").value = selectedPlant.category
+            toSaveEditedPlant()
+        }        
     }
-      
 })
+}
+modification()
 
+// ============SaveEditedPlant===========
 
-
+function toSaveEditedPlant() {
+     document.querySelector("#modalSaveBtn").addEventListener("click" , () => {
+              if (selectedPlant) {
+                   selectedPlant.name  = document.querySelector("#plantname").value.trim()
+                   selectedPlant.scientificName = document.querySelector("#plantScientname").value.trim()
+                   selectedPlant.quantity =  Number(document.querySelector("#quantity").value ) 
+                   selectedPlant.price = Number(document.querySelector("#plantPrice").value) 
+                   selectedPlant.watering = document.querySelector("#plantType").value 
+                   selectedPlant.category =   document.querySelector("#plantCategory").value 
+                } 
+                displayPlants(plants)
+                
+       }) 
+    
+}
