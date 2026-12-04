@@ -288,7 +288,7 @@ function suprimerPlant() {
                 return plant.id == cardId
             });
 
-            swal("Are you sure you want to do this?", {
+            swal("Are you sure you want to delete this plant?", {
                 buttons: ["Oh noez!", true],
             }).then((willDelete) => {
                 if (willDelete) {
@@ -408,9 +408,9 @@ async function getweather(latitude, longitude) {
 
 // ===========displayweatherdata=============
 function displayweatherdata(data) {
-             document.getElementById("windinfo").textContent = data.current.wind_speed_10m + "km/h"
-            document.getElementById("humidity").textContent = data.current.precipitation + "%"
-            document.getElementById("temperature").textContent = data.current.temperature_2m + "C"
+             document.getElementById("windinfo").textContent = data.current.wind_speed_10m + " km/h"
+            document.getElementById("rain").textContent = data.current.precipitation + " %"
+            document.getElementById("temperature").textContent = data.current.temperature_2m + " C"
 }
 
 
